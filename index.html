@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnecQ Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-container">
+            <div class="neon-logo">
+                <div class="logo-text">CONNE<span class="logo-q">Q</span></div>
+                <div class="logo-sub">ADMIN PANEL</div>
+            </div>
+            <div class="loading-animation">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring delay-1"></div>
+                <div class="pause-ring delay-2"></div>
+                <div class="loading-dot"></div>
+            </div>
+            <div class="loading-text" id="loadingStatus">Initializing System...</div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">CONNE<span class="logo-q">Q</span></div>
+                <div class="login-subtitle">Administrator Access</div>
+            </div>
+            
+            <div class="login-form">
+                <div class="input-group">
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <input type="text" id="username" placeholder="Username" autocomplete="off">
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <input type="password" id="password" placeholder="Password" autocomplete="off">
+                </div>
+                
+                <button id="loginBtn" class="login-btn">
+                    <span class="btn-text">Authenticate</span>
+                    <span class="btn-icon"><i class="fas fa-arrow-right"></i></span>
+                </button>
+                
+                <div class="login-error" id="loginError"></div>
+            </div>
+            
+            <div class="login-footer">
+                <div class="security-badge">
+                    <i class="fas fa-shield-alt"></i> Secure Access Only
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-bg-particles"></div>
+    </div>
+
+    <!-- Main Admin Panel -->
+    <div id="adminPanel" class="admin-panel">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fas fa-broadcast-tower"></i></span>
+                    <span class="logo-text">CONNE<span class="logo-q">Q</span> ADMIN</span>
+                </div>
+                <div class="datetime">
+                    <div class="time" id="currentTime">00:00:00</div>
+                    <div class="date" id="currentDate">January 1, 2025</div>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <i class="fas fa-users"></i>
+                        <span>Users: <span id="totalUsers">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-video"></i>
+                        <span>Videos: <span id="totalVideos">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-comment"></i>
+                        <span>Comments: <span id="totalComments">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-ban"></i>
+                        <span>Banned: <span id="totalBanned">0</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+                <div class="user-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Sidebar -->
+            <nav class="admin-sidebar">
+                <div class="sidebar-menu">
+                    <a href="#" class="menu-item active" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="menu-item" data-section="users">
+                        <i class="fas fa-users"></i>
+                        <span>Users</span>
+                    </a>
+                    <a href="#" class="menu-item" data-section="videos">
+                        <i class="fas fa-video"></i>
+                        <span>Videos</span>
+                    </a>
+                    <a href="#" class="menu-item" data-section="analytics">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#" class="menu-item" data-section="moderation">
+                        <i class="fas fa-gavel"></i>
+                        <span>Moderation</span>
+                    </a>
+                    <a href="#" class="menu-item" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+                
+                <div class="sidebar-footer">
+                    <div class="system-status">
+                        <div class="status-indicator online"></div>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="content-section active">
+                    <div class="section-header">
+                        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                        <div class="section-actions">
+                            <button class="refresh-btn" id="refreshAll">
+                                <i class="fas fa-sync-alt"></i> Refresh Data
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <!-- Quick Stats -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-user-friends"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="liveUsers">0</div>
+                                    <div class="stat-label">Active Users</div>
+                                </div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 12%
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-play-circle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="todayVideos">0</div>
+                                    <div class="stat-label">Today's Videos</div>
+                                </div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 8%
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="todayComments">0</div>
+                                    <div class="stat-label">Today's Comments</div>
+                                </div>
+                                <div class="stat-trend down">
+                                    <i class="fas fa-arrow-down"></i> 3%
+                                </div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="reportsCount">0</div>
+                                    <div class="stat-label">Pending Reports</div>
+                                </div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 5%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Activity -->
+                        <div class="activity-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                            </div>
+                            <div class="activity-list" id="recentActivity">
+                                <div class="activity-item">
+                                    <div class="activity-icon">
+                                        <i class="fas fa-user-plus"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">System Ready</div>
+                                        <div class="activity-time">Just now</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- System Health -->
+                        <div class="health-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-heartbeat"></i> System Health</h3>
+                            </div>
+                            <div class="health-metrics">
+                                <div class="metric-item">
+                                    <div class="metric-label">Database</div>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 95%"></div>
+                                    </div>
+                                    <div class="metric-value">95%</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">Storage</div>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 72%"></div>
+                                    </div>
+                                    <div class="metric-value">72%</div>
+                                </div>
+                                <div class="metric-item">
+                                    <div class="metric-label">API Response</div>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 99%"></div>
+                                    </div>
+                                    <div class="metric-value">99%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Users Section -->
+                <section id="users" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-users"></i> User Management</h2>
+                        <div class="section-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="userSearch" placeholder="Search users...">
+                            </div>
+                            <select id="userFilter" class="filter-select">
+                                <option value="all">All Users</option>
+                                <option value="active">Active</option>
+                                <option value="banned">Banned</option>
+                                <option value="recent">Recently Joined</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="users-table-container">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th>Ban Till</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination" id="usersPagination">
+                        <!-- Pagination will be added here -->
+                    </div>
+                </section>
+
+                <!-- Videos Section -->
+                <section id="videos" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-video"></i> Video Management</h2>
+                        <div class="section-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="videoSearch" placeholder="Search videos...">
+                            </div>
+                            <select id="videoFilter" class="filter-select">
+                                <option value="all">All Videos</option>
+                                <option value="recent">Recent</option>
+                                <option value="popular">Most Liked</option>
+                                <option value="reported">Reported</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="videos-grid" id="videosGrid">
+                        <!-- Videos will be populated here -->
+                    </div>
+                    
+                    <div class="pagination" id="videosPagination">
+                        <!-- Pagination will be added here -->
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section id="analytics" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Analytics</h2>
+                        <div class="time-range">
+                            <select id="analyticsRange" class="filter-select">
+                                <option value="7">Last 7 Days</option>
+                                <option value="30">Last 30 Days</option>
+                                <option value="90">Last 90 Days</option>
+                                <option value="365">Last Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-grid">
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>User Growth</h3>
+                            </div>
+                            <canvas id="userGrowthChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Video Uploads</h3>
+                            </div>
+                            <canvas id="videoUploadsChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Engagement Metrics</h3>
+                            </div>
+                            <canvas id="engagementChart"></canvas>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="card-header">
+                                <h3>Top Users</h3>
+                            </div>
+                            <div class="top-users-list" id="topUsers">
+                                <!-- Top users will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Moderation Section -->
+                <section id="moderation" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-gavel"></i> Moderation Tools</h2>
+                    </div>
+                    
+                    <div class="moderation-tools">
+                        <div class="tool-card">
+                            <div class="tool-header">
+                                <i class="fas fa-user-slash"></i>
+                                <h3>Ban User</h3>
+                            </div>
+                            <div class="tool-body">
+                                <div class="form-group">
+                                    <label for="banUserId">User ID</label>
+                                    <input type="text" id="banUserId" placeholder="Enter User ID">
+                                </div>
+                                <div class="form-group">
+                                    <label for="banDuration">Duration</label>
+                                    <select id="banDuration" class="filter-select">
+                                        <option value="1">1 Day</option>
+                                        <option value="2">2 Days</option>
+                                        <option value="7">7 Days</option>
+                                        <option value="30">30 Days</option>
+                                        <option value="permanent">Permanent</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="banReason">Reason</label>
+                                    <textarea id="banReason" placeholder="Enter ban reason..."></textarea>
+                                </div>
+                                <button id="executeBan" class="action-btn danger">
+                                    <i class="fas fa-ban"></i> Execute Ban
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <div class="tool-header">
+                                <i class="fas fa-video-slash"></i>
+                                <h3>Remove Video</h3>
+                            </div>
+                            <div class="tool-body">
+                                <div class="form-group">
+                                    <label for="removeVideoId">Video ID</label>
+                                    <input type="text" id="removeVideoId" placeholder="Enter Video ID">
+                                </div>
+                                <div class="form-group">
+                                    <label for="removeReason">Reason</label>
+                                    <textarea id="removeReason" placeholder="Enter removal reason..."></textarea>
+                                </div>
+                                <button id="executeRemove" class="action-btn danger">
+                                    <i class="fas fa-trash"></i> Remove Video
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <div class="tool-header">
+                                <i class="fas fa-comment-slash"></i>
+                                <h3>Moderate Comments</h3>
+                            </div>
+                            <div class="tool-body">
+                                <div class="form-group">
+                                    <label for="commentId">Comment ID</label>
+                                    <input type="text" id="commentId" placeholder="Enter Comment ID">
+                                </div>
+                                <div class="form-group">
+                                    <label for="commentAction">Action</label>
+                                    <select id="commentAction" class="filter-select">
+                                        <option value="delete">Delete</option>
+                                        <option value="hide">Hide</option>
+                                        <option value="warn">Warn User</option>
+                                    </select>
+                                </div>
+                                <button id="executeCommentAction" class="action-btn warning">
+                                    <i class="fas fa-exclamation-triangle"></i> Execute Action
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="reports-section">
+                        <h3><i class="fas fa-flag"></i> Recent Reports</h3>
+                        <div class="reports-list" id="reportsList">
+                            <!-- Reports will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cog"></i> Settings</h2>
+                    </div>
+                    
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <div class="settings-header">
+                                <i class="fas fa-shield-alt"></i>
+                                <h3>Security</h3>
+                            </div>
+                            <div class="settings-body">
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Two-Factor Authentication</h4>
+                                        <p>Add an extra layer of security to your admin account</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="twoFactorToggle">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Session Timeout</h4>
+                                        <p>Automatically logout after inactivity</p>
+                                    </div>
+                                    <select id="sessionTimeout" class="filter-select">
+                                        <option value="15">15 minutes</option>
+                                        <option value="30" selected>30 minutes</option>
+                                        <option value="60">1 hour</option>
+                                        <option value="120">2 hours</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <div class="settings-header">
+                                <i class="fas fa-bell"></i>
+                                <h3>Notifications</h3>
+                            </div>
+                            <div class="settings-body">
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Email Notifications</h4>
+                                        <p>Receive email alerts for important events</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="emailNotifications" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Push Notifications</h4>
+                                        <p>Get real-time alerts in browser</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="pushNotifications" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <div class="settings-header">
+                                <i class="fas fa-paint-brush"></i>
+                                <h3>Appearance</h3>
+                            </div>
+                            <div class="settings-body">
+                                <div class="theme-selector">
+                                    <h4>Theme Color</h4>
+                                    <div class="theme-options">
+                                        <div class="theme-option active" data-theme="red-black">
+                                            <div class="theme-preview red-black"></div>
+                                            <span>Red/Black</span>
+                                        </div>
+                                        <div class="theme-option" data-theme="blue-dark">
+                                            <div class="theme-preview blue-dark"></div>
+                                            <span>Blue/Dark</span>
+                                        </div>
+                                        <div class="theme-option" data-theme="purple-dark">
+                                            <div class="theme-preview purple-dark"></div>
+                                            <span>Purple/Dark</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Video Details Modal -->
+        <div id="videoDetailsModal" class="custom-modal">
+            <div class="custom-modal-content video-details-modal">
+                <div class="custom-modal-header">
+                    <h3><i class="fas fa-video"></i> Video Details</h3>
+                    <button class="custom-close-modal">&times;</button>
+                </div>
+                <div class="custom-modal-body" id="videoDetailsContent">
+                    <!-- Video details will be loaded here -->
+                </div>
+                <div class="custom-modal-footer">
+                    <button class="btn-sm btn-ban" onclick="deleteVideoFromModal()">
+                        <i class="fas fa-trash"></i> Delete Video
+                    </button>
+                    <button class="btn-sm btn-view" onclick="playVideoFromModal()">
+                        <i class="fas fa-external-link-alt"></i> Open in New Tab
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Confirmation Modal -->
+        <div id="confirmModal" class="custom-modal">
+            <div class="custom-modal-content confirm-modal">
+                <div class="custom-modal-header">
+                    <h3><i class="fas fa-question-circle"></i> Confirm Action</h3>
+                    <button class="custom-close-modal">&times;</button>
+                </div>
+                <div class="custom-modal-body">
+                    <div class="confirm-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="confirm-message" id="confirmMessage">
+                        Are you sure you want to proceed?
+                    </div>
+                </div>
+                <div class="custom-modal-footer">
+                    <button class="confirm-btn cancel-btn" id="confirmCancel">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="confirm-btn proceed-btn" id="confirmProceed">
+                        <i class="fas fa-check"></i> Proceed
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Prompt Modal -->
+        <div id="promptModal" class="custom-modal">
+            <div class="custom-modal-content prompt-modal">
+                <div class="custom-modal-header">
+                    <h3><i class="fas fa-edit"></i> Enter Details</h3>
+                    <button class="custom-close-modal">&times;</button>
+                </div>
+                <div class="custom-modal-body">
+                    <div class="prompt-icon">
+                        <i class="fas fa-keyboard"></i>
+                    </div>
+                    <div class="prompt-message" id="promptMessage">
+                        Please enter the required information:
+                    </div>
+                    <div class="prompt-input-group">
+                        <label for="promptInput" id="promptLabel">Input:</label>
+                        <input type="text" id="promptInput" placeholder="Enter value...">
+                    </div>
+                    <div class="prompt-error" id="promptError"></div>
+                </div>
+                <div class="custom-modal-footer">
+                    <button class="prompt-btn cancel-btn" id="promptCancel">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="prompt-btn submit-btn" id="promptSubmit">
+                        <i class="fas fa-check"></i> Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Ban Modal -->
+        <div id="banModal" class="custom-modal">
+            <div class="custom-modal-content ban-modal">
+                <div class="custom-modal-header">
+                    <h3><i class="fas fa-ban"></i> Ban User</h3>
+                    <button class="custom-close-modal">&times;</button>
+                </div>
+                <div class="custom-modal-body">
+                    <div class="ban-icon">
+                        <i class="fas fa-user-slash"></i>
+                    </div>
+                    <div class="ban-message">
+                        You are about to ban user: <span id="banUserName" class="highlight">Unknown User</span>
+                    </div>
+                    
+                    <div class="ban-form">
+                        <div class="form-group">
+                            <label for="customBanDuration"><i class="fas fa-clock"></i> Duration</label>
+                            <select id="customBanDuration" class="filter-select">
+                                <option value="1">1 Day</option>
+                                <option value="2">2 Days</option>
+                                <option value="7">7 Days</option>
+                                <option value="30">30 Days</option>
+                                <option value="permanent">Permanent</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customBanReason"><i class="fas fa-comment-alt"></i> Reason</label>
+                            <select id="customBanReasonSelect" class="filter-select">
+                                <option value="">Select a reason</option>
+                                <option value="Inappropriate Content">Inappropriate Content</option>
+                                <option value="Spamming">Spamming</option>
+                                <option value="Harassment">Harassment</option>
+                                <option value="Violation of Terms">Violation of Terms</option>
+                                <option value="Impersonation">Impersonation</option>
+                                <option value="Other">Other (specify below)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customBanReasonText"><i class="fas fa-edit"></i> Custom Reason</label>
+                            <textarea id="customBanReasonText" placeholder="Enter custom reason (required if 'Other' is selected)..."></textarea>
+                        </div>
+                        
+                        <div class="ban-note">
+                            <i class="fas fa-info-circle"></i>
+                            <span>This action will restrict user access according to the selected duration.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="custom-modal-footer">
+                    <button class="ban-btn cancel-btn" id="banCancel">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="ban-btn execute-btn" id="banExecute">
+                        <i class="fas fa-ban"></i> Execute Ban
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for User Details -->
+        <div id="userDetailsModal" class="custom-modal">
+            <div class="custom-modal-content user-details-modal">
+                <div class="custom-modal-header">
+                    <h3><i class="fas fa-user-circle"></i> User Details</h3>
+                    <button class="custom-close-modal">&times;</button>
+                </div>
+                <div class="custom-modal-body" id="userDetailsContent">
+                    <!-- User details will be loaded here -->
+                </div>
+                <div class="custom-modal-footer">
+                    <button class="btn-sm btn-ban" onclick="banUserFromModal()">
+                        <i class="fas fa-ban"></i> Ban User
+                    </button>
+                    <button class="btn-sm btn-delete" onclick="deleteUserFromModal()">
+                        <i class="fas fa-trash"></i> Delete User
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer"></div>
+    </div>
+
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Load html2canvas for thumbnail generation -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
